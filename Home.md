@@ -13,7 +13,7 @@ changed or replaced entirely. Interfaces can be retrofitted and additional field
 
 Two means of grafting transplants are available out of the box:
 - build-time **[maven plugin](#using-the-maven-plugin)**: transplanting during compilation.
-  After compilation, resulting classes have been transformed by a matching transplants.
+  After compilation, resulting classes have been transformed by matching transplants.
 - load-time **[java agent](#using-the-java-agent)**: transplanting before class reaches
   the classloader. Transformed classes exist only in memory and _die_ when the application ends.
 
