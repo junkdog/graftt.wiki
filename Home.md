@@ -24,7 +24,7 @@ the agent has free reign over where recipient classes originate from.
 The use-case for the maven plugin is to conditionally activate the plugin when building
 debug or similar variants. As the transformed class files are updated, this approach
 is also compatible with android and other environments where running a java agent isn't
-possible.
+feasible.
 
 
 ## Using the java agent
