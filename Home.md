@@ -1,0 +1,187 @@
+# graftt
+
+Rewrite existing classes by grafting bytecode from *Transplant* classes. Transplants are
+plain java classes and function like templates or blueprints; annotations define interactions
+with the recipient class. The entire API consists of 3 annotations.
+
+Transplants have complete access to the recipient class: Existing methods can be wrapped,
+changed or replaced entirely. Interfaces can be retrofitted and additional fields added.
+
+## Usage and API
+
+## Running
+
+Two means of grafting transplants are available out of the box:
+- build-time **[maven plugin](#using-the-maven-plugin)**: transplanting during compilation.
+  After compilation, resulting classes have been transformed by a matching transplants.
+- load-time **[java agent](#using-the-java-agent)**: transplanting before class reaches
+  the classloader. Transformed classes exist only in memory and _die_ when the application ends.
+
+The maven plugin and agent differ in which classes are eligible for transplant. The maven
+plugin is restricted to only transplanting to classes under `target/classes`, while
+the agent has free reign over where recipient classes originate from.
+
+The use-case for the maven plugin is to conditionally activate the plugin when building
+debug or similar variants. As the transformed class files are updated, this approach
+is also compatible with android and other environments where running a java agent isn't
+possible.
+
+
+## Using the java agent
+
+The agent works by transforming classes before they're loaded by the classloader for
+the first time.
+
+There are two ways registering transplants:
+- Transplants on the project classpath: transplants are registered by instantiation.
+- Pass root directories and path/to/jar: transplants are registered automatically.
+
+
+```bash
+# all transplants live on classpath; registration through instantiation
+java -javaagent:agent-${VERSION}.jar ...
+```
+
+```bash
+# transplants from cp args are auto-registered
+java -javaagent:agent-${VERSION}.jar ...
+```
+
+
+Once a _Transplant_ is loaded by the agent, it is registered; the transplant is
+applied when its recipient class is loaded. It is therefore important to make sure
+that any local transplants are registered before the recipient class is loaded.
+
+
+```kotlin
+fun main(args : Array<String>) {
+    FooTransplant()
+    BarTransplant()
+    
+```
+
+
+
+## Using the maven plugin
+
+Transplants found locally under `target/classes` are applied automatically. 
+Additional transplants can be passed as [dependencies](#transplants-from-dependencies),
+[jars and root class directories](#transplants-from-path).
+
+
+Running with the default configuration - only applying transplants from `target/classes`:
+
+```xml
+<plugin>
+    <groupId>net.onedaybeard.graftt</groupId>
+    <artifactId>graftt-maven-plugin</artifactId>
+    <version>${project.version}</version>
+    <executions>
+        <execution>
+            <id>graftt</id>
+            <goals>
+                <goal>graftt</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+```
+
+
+### Transplants from path
+
+A path must resolve to an existing jar file or path. Directories and jar files are searched
+recursively for Transplants.
+
+If the `<path>` element denotes a directory, only `.class` files are inspected. Any `.jar`
+files that happen to be under the directory tree are ignored. 
+
+
+```xml
+<plugin>
+    <groupId>net.onedaybeard.graftt</groupId>
+    <artifactId>graftt-maven-plugin</artifactId>
+    <version>${graftt.version}</version>
+    <executions>
+        <execution>
+            <id>graftt</id>
+            <goals>
+                <goal>graftt</goal>
+            </goals>
+        </execution>
+    </executions>
+    <configuration>
+        <!-- paths to root of class directories or .jar files -->
+        <paths>
+            <path>/path/to/transplants</path>
+            <path>/path/to/transplants.jar</path>
+        </paths>
+    </configuration>
+</plugin>
+```
+
+### Transplants from dependencies
+
+Transplants can also come from maven dependencies. The plugin inspects
+all transplants from its own dependencies. For artifact resolution
+to work, the dependency (unfortunately) also has to be added to the pom.xml's
+`dependencies` - otherwise the referenced jar files aren't resolved.
+
+
+```xml
+    <dependencies>
+        <!-- resolving referenced .jar file -->
+        <dependency>
+            <groupId>com.mydomain.foo</groupId>
+            <artifactId>transplants</artifactId>
+            <version>${foo.version}</version>
+            <!-- don't need transplants at runtime -->
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>net.onedaybeard.graftt</groupId>
+            <artifactId>graftt-maven-plugin</artifactId>
+            <version>${graftt.version}</version>
+            <executions>
+                <execution>
+                    <id>graftt</id>
+                    <goals>
+                        <goal>graftt</goal>
+                    </goals>
+                </execution>
+            </executions>
+            <dependencies>
+                <!-- registering transplants with plugin -->
+                <dependency>
+                    <groupId>com.mydomain.foo</groupId>
+                    <artifactId>transplants</artifactId>
+                    <version>${foo.version}</version>
+                </dependency>
+            </dependencies>
+        </plugin>
+    </plugins>
+</build>
+```
+
+The maven plugin rewrites classes under the active project's `target/classes`. Any
+_Transplant_ classes in the directory are applied automatically. Remaining transplants
+are sourced from `//graft-maven-plugin/configuration/paths`.
+
+
+## Recipes
+
+### Recipe: add toString to object
+
+**TODO**
+
+### Recipe: retrofit interface
+
+**TODO**
+
+### Recipe: ...
+
+**TODO**
