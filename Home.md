@@ -7,9 +7,92 @@ with the recipient class. The entire API consists of 3 annotations.
 Transplants have complete access to the recipient class: Existing methods can be wrapped,
 changed or replaced entirely. Interfaces can be retrofitted and additional fields added.
 
-## Usage and API
+## Terminology
 
-## Running
+In the interest of brevity.
+
+- agent: the [java agent](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/package-summary.html)
+  responsible for applying transplants at load-time.
+- donor: transplants are occasionally referred to as donor, especially in source.
+- fuse/fusing: merges transplant method with matching method in recipient. Implies `@Graft.Fuse`. 
+- transplant (class): class annotated with `Graft.Recipient`. Transplants bytecode to the
+  recipient. 
+- recipient (class): the target of `@Graft.Recipient(target)`.
+
+## API
+
+Using the API revolves around writing a template representing the actual methods and fields
+which should be copied over. Transplants can reference internal symbols by `@Graft.Mock`ing
+them in the transplant.
+
+Adding a custom `toString()` to a final class on the classpath can be as simple as:
+
+```java
+@Graft.Recipient(Foo.class) // all transplants have a recipient
+public class FooTransplant {
+
+    @Graft.Mock // simulating Foo.toDebugString
+    private String toDebugString() { return null; }
+    
+    @Graft.Fuse // "fusing" (here: replacing) existing Foo::toString
+    public String toString() {
+        return "hello world: " + toDebugString();
+    }
+}
+``` 
+
+It is good taste to add the _-Transplant_ suffix to these classes.
+
+
+
+### **`@Graft.Recipient()`**
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+```
+
+#### Transplanted:
+- Interfaces are transplanted to recipient
+- All fields and methods are transplanted, except `@Graft.Mock`:ed
+- extending transplants is not supported (can't change the parent type)
+
+**TODO**
+
+### **`@Graft.Fuse()`**
+
+Fuse with same method in recipient.
+
+```java
+    @Graft.Fuse // "fusing" (here: replacing) existing Foo::toString
+    public final String toString() {
+        return "hello world" + toString(); // ref original Foo::String()
+    }
+```
+
+#### Transplanted:
+- Visibility of method
+- The original method is removed unless it is called by the transplant method
+- The original method otherwise has "$original" appended to the method name 
+
+
+**TODO**
+
+### **`@Graft.Mock()`**
+
+Mocks serve two purposes:
+1) Referencing any method or field in the recipient. 
+2) Mocking is also a requirement for compilation to pass in the above case.
+
+Mocked fields and methods have no effect on the recipient.  
+
+```java
+    @Graft.Mock
+    private String toDebugString() { return null; }
+```
+
+
+## Usage
 
 Two means of grafting transplants are available out of the box:
 - build-time **[maven plugin](#using-the-maven-plugin)**: transplanting during compilation.
@@ -27,7 +110,7 @@ is also compatible with android and other environments where running a java agen
 feasible.
 
 
-## Using the java agent
+### Using the java agent
 
 The agent works by transforming classes before they're loaded by the classloader for
 the first time.
@@ -36,17 +119,15 @@ There are two ways registering transplants:
 - Transplants on the project classpath: transplants are registered by instantiation.
 - Pass root directories and path/to/jar: transplants are registered automatically.
 
+#### Default behavior: must reference transplants
+
+When no arguments are passed to the agent, each transplant has to be instantiated
+(loaded by the classloader) for it to be registered.
 
 ```bash
 # all transplants live on classpath; registration through instantiation
 java -javaagent:agent-${VERSION}.jar ...
 ```
-
-```bash
-# transplants from cp args are auto-registered
-java -javaagent:agent-${VERSION}.jar=cp:/path1/to/dir;/path/to/jar ...
-```
-
 
 Once a _Transplant_ is loaded by the agent, it is registered; the transplant is
 applied when its recipient class is loaded. It is therefore important to make sure
@@ -57,14 +138,31 @@ that any local transplants are registered before the recipient class is loaded.
 fun main(args : Array<String>) {
     FooTransplant()
     BarTransplant()
-    
+
+```
+
+#### cp: paths and jars
+
+The `cp` argument specifies a `;` delimited list of paths. Each path must denote
+an existing directory or `.jar` file.
+
+All paths are scanned recursively for transplants prior to the application loading
+any classes. As such, there is no need to explicitly instantiate transplants found
+in `cp` paths.
+
+```bash
+# transplants from cp args are auto-registered
+java -javaagent:agent-${VERSION}.jar=cp:/path1/to/dir;/path/to/jar ...
 ```
 
 
 
-## Using the maven plugin
 
-Transplants found locally under `target/classes` are applied automatically. 
+### Using the maven plugin
+
+The maven plugin applies transplants during the `process-classes` lifecycle phase.
+
+Transplants found locally under `target/classes` are applied automatically.
 Additional transplants can be passed as [dependencies](#transplants-from-dependencies),
 [jars and root class directories](#transplants-from-path).
 
@@ -88,13 +186,13 @@ Running with the default configuration - only applying transplants from `target/
 ```
 
 
-### Transplants from path
+#### Transplants from path
 
 A path must resolve to an existing jar file or path. Directories and jar files are searched
 recursively for Transplants.
 
 If the `<path>` element denotes a directory, only `.class` files are inspected. Any `.jar`
-files that happen to be under the directory tree are ignored. 
+files that happen to be under the directory tree are ignored.
 
 
 ```xml
@@ -120,7 +218,7 @@ files that happen to be under the directory tree are ignored.
 </plugin>
 ```
 
-### Transplants from dependencies
+#### Transplants from dependencies
 
 Transplants can also come from maven dependencies. The plugin inspects
 all transplants from its own dependencies. For artifact resolution
@@ -171,6 +269,9 @@ The maven plugin rewrites classes under the active project's `target/classes`. A
 _Transplant_ classes in the directory are applied automatically. Remaining transplants
 are sourced from `//graft-maven-plugin/configuration/paths`.
 
+## custom tools
+
+**TODO**
 
 ## Recipes
 
@@ -183,5 +284,9 @@ are sourced from `//graft-maven-plugin/configuration/paths`.
 **TODO**
 
 ### Recipe: ...
+
+**TODO**
+
+## Caveats/Issues
 
 **TODO**
