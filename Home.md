@@ -21,8 +21,8 @@ In the interest of brevity.
 
 ## API
 
-Using the API revolves around writing a template representing the actual methods and fields
-which should be copied over. Transplants can reference internal symbols annotating them
+Using the API revolves around writing a template representing the actual methods and
+fields should be copied over. Transplants can reference internal symbols annotated
 with `@Graft.Mock` in the transplant.
 
 Adding a custom `toString()` to a final class on the classpath can be as simple as:
