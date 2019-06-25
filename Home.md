@@ -80,8 +80,10 @@ Fuse with same method in recipient.
 
 ### **`@Graft.Mock()`**
 
+Mocks/simulates methods or fields present in recipient.
+
 Mocks serve two purposes:
-1) Referencing any method or field in the recipient.
+1) When there is a need to reference fields or methods in recipient
 2) Mocking is also a requirement for compilation to pass in the above case.
 
 Mocked fields and methods have no effect on the recipient.
