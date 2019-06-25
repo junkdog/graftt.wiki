@@ -82,7 +82,12 @@ Fuse with same method in recipient.
 
 ### **`@Graft.Mock()`**
 
-Mocks/simulates methods or fields present in recipient.
+Mocks/simulates methods or fields present in recipient:
+
+```java
+    @Graft.Mock
+    private String toDebugString() { return null; }
+```
 
 Mocks serve two purposes:
 1) When there is a need to reference fields or methods in recipient
@@ -90,10 +95,6 @@ Mocks serve two purposes:
 
 Mocked fields and methods have no effect on the recipient.
 
-```java
-    @Graft.Mock
-    private String toDebugString() { return null; }
-```
 
 
 ## Usage
