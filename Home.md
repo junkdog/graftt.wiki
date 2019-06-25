@@ -13,7 +13,7 @@ In the interest of brevity.
 
 - **agent:** the [java agent](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/package-summary.html)
   responsible for applying transplants at load-time.
-- **donor:** transplants are occasionally referred to as donor, especially in source.
+- **donor:** transplants are occasionally referred to as donor, especially in the source.
 - **fuse/fusing:** merges transplant method with matching method in recipient. Implies `@Graft.Fuse`.
 - **transplant (class):** class annotated with `Graft.Recipient`. Transplants bytecode to the
   recipient.
