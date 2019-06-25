@@ -15,15 +15,15 @@ In the interest of brevity.
   responsible for applying transplants at load-time.
 - **donor:** transplants are occasionally referred to as donor, especially in the source.
 - **fuse/fusing:** merges transplant method with matching method in recipient. Implies `@Graft.Fuse`.
-- **transplant (class):** class annotated with `Graft.Recipient`. Transplants bytecode to the
+- **transplant (class):** class annotated with `@Graft.Recipient`. Transplants bytecode to the
   recipient.
 - **recipient (class):** the target of `@Graft.Recipient(target)`.
 
 ## API
 
 Using the API revolves around writing a template representing the actual methods and fields
-which should be copied over. Transplants can reference internal symbols by `@Graft.Mock`ing
-them in the transplant.
+which should be copied over. Transplants can reference internal symbols annotating them
+with `@Graft.Mock` in the transplant.
 
 Adding a custom `toString()` to a final class on the classpath can be as simple as:
 
@@ -32,7 +32,9 @@ Adding a custom `toString()` to a final class on the classpath can be as simple 
 public class FooTransplant {
 
     @Graft.Mock // simulating Foo.toDebugString
-    private String toDebugString() { return null; }
+    private String toDebugString() { 
+        return null; // never called, return value is unimportant
+    } 
 
     @Graft.Fuse // "fusing" (here: replacing) existing Foo::toString
     public String toString() {
@@ -54,7 +56,7 @@ public class FooTransplant {
 
 #### Transplanted:
 - Interfaces are transplanted to recipient
-- All fields and methods are transplanted, except `@Graft.Mock`:ed
+- All fields and methods are transplanted, except those annotated with `@Graft.Mock`
 - extending transplants is not supported (can't change the parent type)
 
 **TODO**
