@@ -11,13 +11,13 @@ changed or replaced entirely. Interfaces can be retrofitted and additional field
 
 In the interest of brevity.
 
-- agent: the [java agent](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/package-summary.html)
+- **agent:** the [java agent](https://docs.oracle.com/javase/7/docs/api/java/lang/instrument/package-summary.html)
   responsible for applying transplants at load-time.
-- donor: transplants are occasionally referred to as donor, especially in source.
-- fuse/fusing: merges transplant method with matching method in recipient. Implies `@Graft.Fuse`. 
-- transplant (class): class annotated with `Graft.Recipient`. Transplants bytecode to the
-  recipient. 
-- recipient (class): the target of `@Graft.Recipient(target)`.
+- **donor:** transplants are occasionally referred to as donor, especially in source.
+- **fuse/fusing:** merges transplant method with matching method in recipient. Implies `@Graft.Fuse`.
+- **transplant (class):** class annotated with `Graft.Recipient`. Transplants bytecode to the
+  recipient.
+- **recipient (class):** the target of `@Graft.Recipient(target)`.
 
 ## API
 
@@ -33,13 +33,13 @@ public class FooTransplant {
 
     @Graft.Mock // simulating Foo.toDebugString
     private String toDebugString() { return null; }
-    
+
     @Graft.Fuse // "fusing" (here: replacing) existing Foo::toString
     public String toString() {
         return "hello world: " + toDebugString();
     }
 }
-``` 
+```
 
 It is good taste to add the _-Transplant_ suffix to these classes.
 
@@ -73,7 +73,7 @@ Fuse with same method in recipient.
 #### Transplanted:
 - Visibility of method
 - The original method is removed unless it is called by the transplant method
-- The original method otherwise has "$original" appended to the method name 
+- The original method otherwise has "$original" appended to the method name
 
 
 **TODO**
@@ -81,10 +81,10 @@ Fuse with same method in recipient.
 ### **`@Graft.Mock()`**
 
 Mocks serve two purposes:
-1) Referencing any method or field in the recipient. 
+1) Referencing any method or field in the recipient.
 2) Mocking is also a requirement for compilation to pass in the above case.
 
-Mocked fields and methods have no effect on the recipient.  
+Mocked fields and methods have no effect on the recipient.
 
 ```java
     @Graft.Mock
