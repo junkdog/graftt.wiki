@@ -117,8 +117,7 @@ feasible.
 
 ### Using the java agent
 
-The agent works by transforming classes before they're loaded by the classloader for
-the first time.
+The agent works by transforming classes before they're loaded by the classloader.
 
 There are two ways registering transplants:
 - Transplants on the project classpath: transplants are registered by instantiation.
