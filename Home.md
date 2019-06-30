@@ -46,48 +46,21 @@ public class FooTransplant {
 It is good taste to add the _-Transplant_ suffix to these classes.
 
 
+### What happens to transplants?
 
-### **`@Graft.Recipient()`**
+- **`@Graft.Recipient`** specifies which class to transplant to.
+- **`@Graft.Fuse`** transplants bytecode over to `@Graft.Recipient`, translating any
+  `FooTransplant` references to `Foo`. Call the original method at any time by invoking the
+  method currently being fused; e.g. Fusing `FooTransplant::bar` with `Foo::bar`, any
+  call to `bar()` inside the transplant will point to `Foo::bar$original` once applied.
+- **`@Graft.Mock`** to keep the compiler happy when you need to reference fields or
+  methods in the target class. Mocked references point to target class after transplant.
+- All interfaces are copied over to recipient.
+- All fields and methods, except those annotated with `@Graft.Mock`
 
-```java
-@Graft.Recipient(Foo.class)
-public class FooTransplant {
-```
-
-#### Transplanted:
-- Interfaces are transplanted to recipient
-- All fields and methods are transplanted, except those annotated with `@Graft.Mock`
-- extending transplants is not supported (can't change the parent type)
-
-**TODO**
-
-### **`@Graft.Fuse()`**
-
-Fuse with same method in recipient.
-
-```java
-    @Graft.Fuse // "fusing" (here: replacing) existing Foo::toString
-    public final String toString() {
-        return "hello world" + toString(); // ref original Foo::String()
-    }
-```
-
-#### Transplanted:
-- Visibility of method
-- The original method is removed unless it is called by the transplant method
-- The original method otherwise has "$original" appended to the method name
-
-
-**TODO**
-
-### **`@Graft.Mock()`**
-
-Mocks/simulates methods or fields present in recipient:
-
-```java
-    @Graft.Mock
-    private String toDebugString() { return null; }
-```
+For fused methods, the original method is renamed with "$original" suffixed to the name.
+The original method only exists when it is invoked in the transplant, otherwise the fused
+method replaces the original. 
 
 Mocks serve two purposes:
 1) When there is a need to reference fields or methods in recipient
@@ -95,8 +68,18 @@ Mocks serve two purposes:
 
 Mocked fields and methods have no effect on the recipient.
 
+### Limitations and caveats
 
+- Not yet possible to append to constructor or static initializer.
+- Transplanted fields are initialized to null - unless they represent a primitive value.
+- Parent class of recipient cannot be changed.
+- Not possible to remove fields, methods or interfaces.
+- No support for multiple transplants denoting the same recipient; will fail if both
+  try to `@Graft.Fuse` with the same method.
 
+Some of the shortcomings will be addressed in a later versions.
+
+  
 ## Usage
 
 Two means of grafting transplants are available out of the box:
@@ -158,8 +141,6 @@ in `cp` paths.
 # transplants from cp args are auto-registered
 java -javaagent:agent-${VERSION}.jar=cp:/path1/to/dir;/path/to/jar ...
 ```
-
-
 
 
 ### Using the maven plugin
