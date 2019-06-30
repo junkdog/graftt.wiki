@@ -43,11 +43,6 @@ public class FooTransplant {
 }
 ```
 
-It is good taste to add the _-Transplant_ suffix to these classes.
-
-
-### What happens to transplants?
-
 - **`@Graft.Recipient`** specifies which class to transplant to.
 - **`@Graft.Fuse`** transplants bytecode over to `@Graft.Recipient`, translating any
   `FooTransplant` references to `Foo`. Call the original method at any time by invoking the
@@ -58,15 +53,39 @@ It is good taste to add the _-Transplant_ suffix to these classes.
 - All interfaces are copied over to recipient.
 - All fields and methods, except those annotated with `@Graft.Mock`
 
-For fused methods, the original method is renamed with "$original" suffixed to the name.
-The original method only exists when it is invoked in the transplant, otherwise the fused
+For fused methods, the original method is renamed with _"$original"_ suffixed to the name.
+The original method only exists if it was invoked by the transplant, otherwise the fused
 method replaces the original. 
 
+It is good taste to add the _-Transplant_ suffix to these classes.
+
+### Mocking?
+
 Mocks serve two purposes:
-1) When there is a need to reference fields or methods in recipient
+1) When there is a need to reference fields or methods in recipient.
 2) Mocking is also a requirement for compilation to pass in the above case.
 
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    
+    @Graft.Mock
+    private void clean() { }
+    
+    @Graft.Mock
+    public int lastResult;
+    
+    @Graft.Fuse
+    public int execute() {
+        clean();                // Foo.clean()
+        lastResult = execute(); // Foo.execute()
+        return lastResult;
+    }
+}
+```
+
 Mocked fields and methods have no effect on the recipient.
+
 
 ### Limitations and caveats
 
