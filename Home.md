@@ -1,3 +1,21 @@
+* [graftt](#graftt)
+  * [Terminology](#terminology)
+  * [API](#api)
+     * [Mocking?](#mocking)
+     * [Limitations and caveats](#limitations-and-caveats)
+  * [Usage](#usage)
+     * [Using the java agent](#using-the-java-agent)
+        * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
+        * [cp: paths and jars](#cp-paths-and-jars)
+     * [Using the maven plugin](#using-the-maven-plugin)
+        * [Transplants from path](#transplants-from-path)
+        * [Transplants from dependencies](#transplants-from-dependencies)
+  * [Custom tools](#custom-tools)
+     * [core module](#core-module)
+  * [Recipes](#recipes)
+     * [Recipe: add toString to object](#recipe-add-tostring-to-object)
+     * [Recipe: retrofit interface](#recipe-retrofit-interface)
+
 # graftt
 
 Rewrite existing classes by grafting bytecode from *Transplant* classes. Transplants are
@@ -90,7 +108,7 @@ Mocked fields and methods have no effect on the recipient.
 ### Limitations and caveats
 
 - Not yet possible to append to constructor or static initializer.
-- Transplanted fields are initialized to null.
+- Transplanted fields are initialized to `null` or `0`.
 - Parent class of recipient cannot be changed.
 - Not possible to remove fields, methods or interfaces.
 - No support for multiple transplants denoting the same recipient; will fail if both
