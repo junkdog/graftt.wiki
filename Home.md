@@ -1,21 +1,3 @@
-* [graftt](#graftt)
-  * [Terminology](#terminology)
-  * [API](#api)
-     * [Mocking?](#mocking)
-     * [Limitations and caveats](#limitations-and-caveats)
-  * [Usage](#usage)
-     * [Using the java agent](#using-the-java-agent)
-        * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
-        * [cp: paths and jars](#cp-paths-and-jars)
-     * [Using the maven plugin](#using-the-maven-plugin)
-        * [Transplants from path](#transplants-from-path)
-        * [Transplants from dependencies](#transplants-from-dependencies)
-  * [Custom tools](#custom-tools)
-     * [core module](#core-module)
-  * [Recipes](#recipes)
-     * [Recipe: add toString to object](#recipe-add-tostring-to-object)
-     * [Recipe: retrofit interface](#recipe-retrofit-interface)
-
 # graftt
 
 Rewrite existing classes by grafting bytecode from *Transplant* classes. Transplants are
@@ -24,6 +6,23 @@ with the recipient class. The entire API consists of 3 annotations.
 
 Transplants have complete access to the recipient class: Existing methods can be wrapped,
 changed or replaced entirely. Interfaces can be retrofitted and additional fields added.
+
+* [Terminology](#terminology)
+* [API](#api)
+   * [Mocking?](#mocking)
+   * [Limitations and caveats](#limitations-and-caveats)
+* [Usage](#usage)
+   * [Using the java agent](#using-the-java-agent)
+      * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
+      * [cp: paths and jars](#cp-paths-and-jars)
+   * [Using the maven plugin](#using-the-maven-plugin)
+      * [Transplants from path](#transplants-from-path)
+      * [Transplants from dependencies](#transplants-from-dependencies)
+* [Custom tools](#custom-tools)
+   * [core module](#core-module)
+* [Recipes](#recipes)
+   * [Recipe: add toString to object](#recipe-add-tostring-to-object)
+   * [Recipe: retrofit interface](#recipe-retrofit-interface)
 
 ## Terminology
 
