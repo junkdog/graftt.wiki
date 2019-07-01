@@ -305,6 +305,11 @@ are sourced from `//graft-maven-plugin/configuration/paths`.
 
 ## Recipes
 
+The core [tests][graft-tests] cover most transplant use-cases; they show what is
+possible and how to accomplish it. 
+
+ [graft-tests]: https://github.com/junkdog/graftt/blob/master/core/src/test/kotlin/net/onedaybeard/graftt/GraftTests.kt
+
 ### Recipe: add toString to object
 
 ```java
