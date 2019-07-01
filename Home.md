@@ -115,8 +115,8 @@ Mocked fields and methods have no effect on the recipient.
 
 Some of these shortcomings will be addressed in a later versions.
 
-Additionally, supporting classes from JVM languages other java is not supported; it
-should work for simple use-cases, but would not support any language features present
+Additionally, supporting classes from JVM languages other than java is not supported;
+it should work for simple use-cases, but would not support any language features present
 in e.g. kotlin.
 
 Kotlin support is considered. 
