@@ -90,13 +90,19 @@ Mocked fields and methods have no effect on the recipient.
 ### Limitations and caveats
 
 - Not yet possible to append to constructor or static initializer.
-- Transplanted fields are initialized to null - unless they represent a primitive value.
+- Transplanted fields are initialized to null.
 - Parent class of recipient cannot be changed.
 - Not possible to remove fields, methods or interfaces.
 - No support for multiple transplants denoting the same recipient; will fail if both
   try to `@Graft.Fuse` with the same method.
 
-Some of the shortcomings will be addressed in a later versions.
+Some of these shortcomings will be addressed in a later versions.
+
+Additionally, supporting classes from JVM languages other java is not supported; it
+should work for simple use-cases, but would not support any language features present
+in e.g. kotlin.
+
+Kotlin support is considered. 
 
   
 ## Usage
@@ -273,24 +279,65 @@ The maven plugin rewrites classes under the active project's `target/classes`. A
 _Transplant_ classes in the directory are applied automatically. Remaining transplants
 are sourced from `//graft-maven-plugin/configuration/paths`.
 
-## custom tools
+## Custom tools
 
-**TODO**
+
+### core module
+**TODO** 
 
 ## Recipes
 
 ### Recipe: add toString to object
 
-**TODO**
+```java
+@Graft.Recipient(ClassNode.class)
+public class ClassNodeTransplant {
+    
+    @Graft.Mock
+    public String name;
+    
+    public String toString() {
+        return "ClassNode(" + name + ")";
+    }
+}
+```
 
 ### Recipe: retrofit interface
 
-**TODO**
+Any interfaces implemented by the transplant are carried over to
+the recipient.
 
-### Recipe: ...
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant implements Point {
+    @Graft.Mock private int x = 1;
+    @Graft.Mock private int y = 2;
 
-**TODO**
+    @Override
+    public int x() {
+        return x;
+    }
 
-## Caveats/Issues
+    @Override
+    public int y() {
+        return y;
+    }
+}
+```
 
-**TODO**
+If `Foo` already declares private non-public interface methods with matching 
+names - x()` and `y()` - one option is to wrap the original method:
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant implements Point {
+
+    @Graft.Fuse @Override
+    public int x() { return x(); }
+
+    @Graft.Fuse @Override
+    public int y() { return y(); }
+}
+```
+
+
