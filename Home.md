@@ -68,7 +68,7 @@ public class FooTransplant {
 - **`@Graft.Mock`** to keep the compiler happy when you need to reference fields or
   methods in the target class. Mocked references point to target class after transplant.
 - All interfaces are copied over to recipient.
-- All fields and methods, except those annotated with `@Graft.Mock`
+- All fields and methods, except those annotated with `@Graft.Mock`, are copied to recipient.
 
 For fused methods, the original method is renamed with _"$original"_ suffixed to the name.
 The original method only exists if it was invoked by the transplant, otherwise the fused
