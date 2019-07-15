@@ -348,7 +348,7 @@ public class FooTransplant implements Point {
 ```
 
 If `Foo` already declares private non-public interface methods with matching 
-names - x()` and `y()` - one option is to wrap the original method:
+names - `x()` and `y()` - one option is to wrap the original method:
 
 ```java
 @Graft.Recipient(Foo.class)
