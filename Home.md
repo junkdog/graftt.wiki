@@ -101,7 +101,16 @@ public class FooTransplant {
 }
 ```
 
+Mocked fields may also annotate another transplant type:
+
+```java
+@Graft.Mock // will point to `Foo`
+private FooTransplant foo;
+```
+
 Mocked fields and methods have no effect on the recipient.
+
+
 
 
 ### Limitations and caveats
