@@ -181,7 +181,7 @@ fun main(args : Array<String>) {
 
 #### cp: paths and jars
 
-The `cp` argument specifies a `;` delimited list of paths. Each path must denote
+The `cp` argument specifies a `,` delimited list of paths. Each path must denote
 an existing directory or `.jar` file.
 
 All paths are scanned recursively for transplants prior to the application loading
