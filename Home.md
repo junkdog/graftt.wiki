@@ -104,7 +104,7 @@ public class FooTransplant {
 Mocked fields may also annotate another transplant type:
 
 ```java
-@Graft.Mock // will point to `Foo`
+@Graft.Mock // replaced with `Foo` after transplant
 private FooTransplant foo;
 ```
 
