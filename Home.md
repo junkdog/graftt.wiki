@@ -190,7 +190,7 @@ in `cp` paths.
 
 ```bash
 # transplants from cp args are auto-registered
-java -javaagent:agent-${VERSION}.jar=cp:/path1/to/dir,/path/to/jar ...
+java -javaagent:agent-${VERSION}.jar=cp=/path1/to/dir,/path/to/jar ...
 ```
 
 
