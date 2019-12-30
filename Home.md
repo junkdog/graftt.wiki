@@ -16,7 +16,7 @@ changed or replaced entirely. Interfaces can be retrofitted and additional field
       * [Fuse(/add) method in class](#fuseadd-method-in-class)
       * [Replace method in class](#replace-method-in-class)
       * [Add annotations](#add-annotations)
-      * [Update or remove annotation from class, method and field](#update-or-remove-annotation-from-class-method-and-field)
+      * [Update or remove annotation on class, method and field](#update-or-remove-annotation-on-class-method-and-field)
       * [Add interface to class](#add-interface-to-class)
       * [Transplant and recipient are interchangeable in transplants](#transplant-and-recipient-are-interchangeable-in-transplants)
       * [Mocking fields and methods](#mocking-fields-and-methods)
@@ -199,7 +199,7 @@ public class FooTransplant {
 
 Fused methods retain all annotations decorating the recipient's original method. 
 
-### Update or remove annotation from class, method and field
+### Update or remove annotation on class, method and field
 
 Removing `SomeAnno` from `Foo`:
 
