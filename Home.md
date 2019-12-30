@@ -7,22 +7,33 @@ with the recipient class. The entire API consists of 3 annotations.
 Transplants have complete access to the recipient class: Existing methods can be wrapped,
 changed or replaced entirely. Interfaces can be retrofitted and additional fields added.
 
-* [Terminology](#terminology)
-* [API](#api)
-   * [Mocking?](#mocking)
-   * [Limitations and caveats](#limitations-and-caveats)
-* [Usage](#usage)
-   * [Using the java agent](#using-the-java-agent)
-      * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
-      * [cp: paths and jars](#cp-paths-and-jars)
-   * [Using the maven plugin](#using-the-maven-plugin)
-      * [Transplants from path](#transplants-from-path)
-      * [Transplants from dependencies](#transplants-from-dependencies)
-* [Custom tools](#custom-tools)
-   * [core module](#core-module)
-* [Recipes](#recipes)
-   * [Recipe: add toString to object](#recipe-add-tostring-to-object)
-   * [Recipe: retrofit interface](#recipe-retrofit-interface)
+* [graftt](#graftt)
+   * [Terminology](#terminology)
+   * [API](#api)
+   * [How-to](#how-to)
+      * [Add field to class](#add-field-to-class)
+      * [Add method to class](#add-method-to-class)
+      * [Fuse(/add) method in class](#fuseadd-method-in-class)
+      * [Replace method in class](#replace-method-in-class)
+      * [Add annotations](#add-annotations)
+      * [Update or remove annotation from class, method and field](#update-or-remove-annotation-from-class-method-and-field)
+      * [Add interface to class](#add-interface-to-class)
+      * [Transplant and recipient are interchangeable in transplants](#transplant-and-recipient-are-interchangeable-in-transplants)
+      * [Mocking fields and methods](#mocking-fields-and-methods)
+      * [Ad-hoc mocking external classes](#ad-hoc-mocking-external-classes)
+      * [Limitations and caveats](#limitations-and-caveats)
+   * [Usage](#usage)
+      * [Using the java agent](#using-the-java-agent)
+         * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
+         * [cp: paths and jars](#cp-paths-and-jars)
+      * [Using the maven plugin](#using-the-maven-plugin)
+         * [Transplants from path](#transplants-from-path)
+         * [Transplants from dependencies](#transplants-from-dependencies)
+   * [Custom tools](#custom-tools)
+      * [core module](#core-module)
+   * [Recipes](#recipes)
+      * [Recipe: add toString to object](#recipe-add-tostring-to-object)
+      * [Recipe: retrofit interface](#recipe-retrofit-interface)
 
 ## Terminology
 
@@ -67,6 +78,9 @@ public class FooTransplant {
   call to `bar()` inside the transplant will point to `Foo::bar$original` once applied.
 - **`@Graft.Mock`** to keep the compiler happy when you need to reference fields or
   methods in the target class. Mocked references point to target class after transplant.
+- **`@Graft.Annotations`** configures removal and updating of annotations. The default
+  behavior copies all annotations from the transplant class and its symbol over to the
+  recipient.  
 - All interfaces are copied over to recipient.
 - All fields and methods, except those annotated with `@Graft.Mock`, are copied to recipient.
 
@@ -76,7 +90,234 @@ method replaces the original.
 
 It is good taste to add the _-Transplant_ suffix to these classes.
 
-### Mocking?
+## How-to
+
+A short, but mostly thorough description of each feature.
+
+### Add field to class
+
+To copy a new field, it's enough to declare it: 
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    private int randomNumber = 4;
+}
+```
+
+Only primitive fields can be initialized with a value. The below transplant
+will hence not work.
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    private ArrayList<String> yolo = new ArrayList<>(); // :(    
+}
+```
+
+### Add method to class
+
+As with fields, methods are transplanted by default: 
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    public void hello(String s) {
+        System.out.println("hello " + s);
+    }
+}
+```
+
+### Fuse(/add) method in class
+
+Wrap a method with `@Graft.Fuse`. The annotated method's signature must match
+a method in the recipient class.
+
+A fused method can invoke the original method by simply calling itself.   
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    
+    @Graft.Fuse    
+    public void hello(String s) {
+        long start = System.currentTimeMillis();
+        hello(s); // calls original method Foo::hello
+        long end = System.currentTimeMillis();    
+        System.out.println("hello(s) executed in: " + (end - start));
+    }
+}
+```
+
+
+### Replace method in class
+
+Fusing a method without invoking the original method completely removes the
+original method from the recipient.
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    
+    @Graft.Fuse // matching Foo::hello    
+    public void hello(String s) {
+        // never calling Foo.hello(s) - original is deleted
+        System.out.println("good bye " + s);
+    }
+}
+```
+
+### Add annotations
+
+Annotations on transplant class, fields and methods are copied over by default. None
+of `Graft.*` annotations are transplanted.
+
+```java
+@Graft.Recipient(Foo.class)
+@MyAnnotation
+public class FooTransplant {
+    
+    @MyAnnotation
+    private int i;    
+    
+    @MyAnnotation
+    @Graft.Fuse // <- matching Foo::otherField
+    private int otherField;    
+
+    @Graft.Fuse
+    @MyAnnotation     
+    public void hello(String s) {
+        hello(s);
+    }
+    
+    @MyAnnotation
+    public void goodBye(String s) {
+        System.out.println("good bye " + s);
+    }
+}
+```
+
+Fused methods retain all annotations decorating the recipient's original method. 
+
+### Update or remove annotation from class, method and field
+
+Removing `SomeAnno` from `Foo`:
+
+```java
+@Graft.Recipient(Foo.class)
+@Graft.Annotations(remove = SomeAnno.class)
+public class FooTransplant {}
+```
+
+Removing `SomeAnno` from field in `Foo` - note that `Graft.Fuse` is required:
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+
+    @Graft.Fuse
+    @Graft.Annotations(remove = SomeAnno.class)
+    private byte[] someField;
+}
+```
+
+Removing `SomeAnno` from method in `Foo` - note that `Graft.Fuse` is required:
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+
+    @Graft.Fuse
+    @Graft.Annotations(remove = SomeAnno.class)
+    private boolean someMethod() {
+        return someMethod();    
+    }
+}
+```
+
+`@Graft.Annotations(overwrite = true)` indicates that transplanted annotations
+replace any matching annotation in the recipient:  
+
+```java
+@Graft.Recipient(Foo.class)
+@Graft.Annotations(overwrite = true)
+@SomeAnno(2)
+public class FooTransplant {
+
+    @Graft.Fuse
+    @Graft.Annotations(overwrite = true)
+    @SomeAnno(3)
+    private byte[] someField;
+    
+    @Graft.Fuse
+    @Graft.Annotations(overwrite = true)
+    @SomeAnno(1)
+    private boolean someMethod() {
+        return someMethod();    
+    }
+
+}
+```
+### Add interface to class
+
+Any interfaces implemented by a transplanted are added to the recipient.
+
+```java
+@Graft.Recipient(Foo.class)
+class FooTransplant implements Bar { // Bar interface transplanted to Foo
+
+    @Override
+    public int hi() { return "hello"; }
+}
+```
+
+Note that only interfaces are supported; changing the parent class is not
+supported.
+
+### Transplant and recipient are interchangeable in transplants
+
+Within a transplant class, any references to transplants are translated
+to their recipient type. This way it is possible to invoke methods added
+through transplants.
+
+```java
+
+// adding getName() to Bar
+@Graft.Recipient(Bar.class)
+public class BarTransplant {
+    @Graft.Mock // mocking Bar::name for getName()
+    private String name;    
+
+    public String getName() {
+        return name;    
+    }
+}
+
+// holds Bars in a list
+public class Foo {
+    private List<Bar> children = new ArrayList<>();
+
+    public void add(Bar bar) {
+        children.add(bar);
+    }
+}
+
+
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+
+    @Graft.Mock // mock for List<Bar> children
+    private List<BarTransplant> children = new ArrayList<>();
+
+    @Graft.Fuse // fusing with Foo::add(Bar)
+    public void add(BarTransplant bar) { 
+        System.out.println(bar.getName());
+        children.add(bar);
+    }
+}
+```
+
+### Mocking fields and methods
 
 Mocks serve two purposes:
 1) When there is a need to reference fields or methods in recipient.
@@ -111,7 +352,32 @@ private FooTransplant foo;
 Mocked fields and methods have no effect on the recipient.
 
 
+### Ad-hoc mocking external classes 
 
+It is sometimes necessary to create additional placeholder classes for the
+transplants to compile - e.g. when a class isn't visible due to package visibility,
+but the class must still be referenced by a transplant.
+
+Such classes are never transplanted as they're not a part of any transplant.
+
+```java
+class InternalClass {
+    public int something() {
+        throw new IllegalStateException("i'm never invoked");
+    }
+}
+
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    @Graft.Mock
+    private InternalClass internalStuff;
+
+    @Graft.Fuse
+    public int execute() {
+        return internalStuff.something();
+    }
+}
+```
 
 ### Limitations and caveats
 
