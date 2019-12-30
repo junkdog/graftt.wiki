@@ -21,7 +21,7 @@ changed or replaced entirely. Interfaces can be retrofitted and additional field
       * [Transplant and recipient are interchangeable in transplants](#transplant-and-recipient-are-interchangeable-in-transplants)
       * [Mocking fields and methods](#mocking-fields-and-methods)
       * [Ad-hoc mocking external classes](#ad-hoc-mocking-external-classes)
-      * [Limitations and caveats](#limitations-and-caveats)
+   * [Limitations and caveats](#limitations-and-caveats)
    * [Usage](#usage)
       * [Using the java agent](#using-the-java-agent)
          * [Default behavior: must reference transplants](#default-behavior-must-reference-transplants)
@@ -379,7 +379,7 @@ public class FooTransplant {
 }
 ```
 
-### Limitations and caveats
+## Limitations and caveats
 
 - Not yet possible to append to constructor or static initializer.
 - Transplanted fields are initialized to `null` or `0`.
