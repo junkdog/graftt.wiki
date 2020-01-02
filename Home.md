@@ -21,7 +21,7 @@ Update annotations on classes, methods and fields.
      * [Add interface to class](#add-interface-to-class)
      * [Mocking fields and methods](#mocking-fields-and-methods)
      * [Ad-hoc mocking external classes](#ad-hoc-mocking-external-classes)
-  * [Transplant and recipient are interchangeable inside transplants](#transplant-and-recipient-are-interchangeable-in-transplants)
+  * [Transplant and recipient are interchangeable inside transplants](#transplant-and-recipient-are-interchangeable-inside-transplants)
   * [Limitations and caveats](#limitations-and-caveats)
   * [Usage](#usage)
      * [Using the java agent](#using-the-java-agent)
