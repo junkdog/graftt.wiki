@@ -1,7 +1,7 @@
 # graftt
 
 Rewrite existing classes by grafting bytecode from *Transplant* classes. Transplants are
-plain java classes and function like templates or blueprints; annotations define interactions
+plain java classes and function like templates or patches; annotations define interactions
 with the recipient class. The entire API consists of 4 annotations.
 
 Transplants have complete access to the recipient class: Existing methods can be wrapped,
@@ -34,7 +34,6 @@ Update annotations on classes, methods and fields.
      * [core module](#core-module)
   * [Recipes](#recipes)
      * [Recipe: add toString to object](#recipe-add-tostring-to-object)
-     * [Recipe: retrofit interface](#recipe-retrofit-interface)
 
 
 ## Terminology
@@ -80,15 +79,16 @@ public class FooTransplant {
   call to `bar()` inside the transplant will point to `Foo::bar$original` once applied.
 - **`@Graft.Mock`** to keep the compiler happy when you need to reference fields or
   methods in the target class. Mocked references point to target class after transplant.
-- **`@Graft.Annotations`** configures removal and updating of annotations. The default
-  behavior copies all annotations from the transplant class and its symbol over to the
-  recipient.  
-- All interfaces are copied over to recipient.
+- **`@Graft.Annotations`** overrides default configuration for removal and updating of
+  annotations. The default behavior copies all annotations from the transplanted elements
+  to the recipient.
+- Interfaces implemented by the transplant are added to the recipient.
 - All fields and methods, except those annotated with `@Graft.Mock`, are copied to recipient.
 
 For fused methods, the original method is renamed with _"$original"_ suffixed to the name.
 The original method only exists if it was invoked by the transplant, otherwise the fused
-method replaces the original. 
+method replaces the original. Any annotations decorating the original methods are moved
+to the transplanted method.
 
 It is good taste to add the _-Transplant_ suffix to these classes.
 
@@ -171,8 +171,8 @@ public class FooTransplant {
 
 ### Add annotations
 
-Annotations on transplant class, fields and methods are copied over by default. None
-of `Graft.*` annotations are transplanted.
+Annotations on transplant class, fields and methods are copied over by default. No
+`Graft.*` annotations are transplanted however.
 
 ```java
 @Graft.Recipient(Foo.class)
@@ -260,21 +260,42 @@ public class FooTransplant {
 
 }
 ```
+
+
 ### Add interface to class
 
-Any interfaces implemented by a transplanted are added to the recipient.
+Any interfaces implemented by a transplant are added to the recipient.
 
 ```java
 @Graft.Recipient(Foo.class)
-class FooTransplant implements Bar { // Bar interface transplanted to Foo
+public class FooTransplant implements Point {
+    @Graft.Mock private int x = 1;
+    @Graft.Mock private int y = 2;
 
-    @Override
-    public int hi() { return "hello"; }
+    @Override public int x() { return x; }
+    @Override public int y() { return y; }
+}
+```
+
+In a situation where `Foo` already declares private non-public interface
+methods with matching names - `x()` and `y()` - one option is to wrap the
+original method:
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant implements Point {
+
+    @Graft.Fuse @Override
+    public int x() { return x(); } // Foo.x() is non-public
+
+    @Graft.Fuse @Override
+    public int y() { return y(); } // Foo.y() is non-public
 }
 ```
 
 Note that only interfaces are supported; changing the parent class is not
 supported.
+
 
 ### Mocking fields and methods
 
@@ -385,14 +406,14 @@ public class FooTransplant {
 
 ## Limitations and caveats
 
-- Not yet possible to append to constructor or static initializer.
-- Transplanted fields are initialized to `null` or `0`.
-- Parent class of recipient cannot be changed.
-- Not possible to remove fields, methods or interfaces.
+- TODO: Donor's lambdas and inner classes are not transplanted.   
+- TODO: Not yet possible to append to constructor or static initializer.
+- Transplanted fields are initialized to `null` or `0`. Primitive fields can hold values,
+  and string fields are eligible if the string points to a constant.
+- Parent class of recipient cannot be changed. 
+- Not possible to remove fields, methods or interfaces. Methods can be replaced but not removed.
 - No support for multiple transplants denoting the same recipient; will fail if both
   try to `@Graft.Fuse` with the same method.
-
-Some of these shortcomings will be addressed in a later versions.
 
 Additionally, supporting classes from JVM languages other than java is not supported;
 it should work for simple use-cases, but would not support any language features present
@@ -602,43 +623,3 @@ public class ClassNodeTransplant {
     }
 }
 ```
-
-### Recipe: retrofit interface
-
-Any interfaces implemented by the transplant are carried over to
-the recipient.
-
-```java
-@Graft.Recipient(Foo.class)
-public class FooTransplant implements Point {
-    @Graft.Mock private int x = 1;
-    @Graft.Mock private int y = 2;
-
-    @Override
-    public int x() {
-        return x;
-    }
-
-    @Override
-    public int y() {
-        return y;
-    }
-}
-```
-
-If `Foo` already declares private non-public interface methods with matching 
-names - `x()` and `y()` - one option is to wrap the original method:
-
-```java
-@Graft.Recipient(Foo.class)
-public class FooTransplant implements Point {
-
-    @Graft.Fuse @Override
-    public int x() { return x(); }
-
-    @Graft.Fuse @Override
-    public int y() { return y(); }
-}
-```
-
-
