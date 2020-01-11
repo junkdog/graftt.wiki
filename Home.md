@@ -13,6 +13,7 @@ Update annotations on classes, methods and fields.
   * [API](#api)
   * [How-to](#how-to)
      * [Add field to class](#add-field-to-class)
+     * [Fuse field to change modifiers](#fuse-field-to-change-modifiers)
      * [Add method to class](#add-method-to-class)
      * [Fuse method in class](#fuse-method-in-class)
      * [Replace method in class](#replace-method-in-class)
@@ -116,6 +117,39 @@ public class FooTransplant {
     private ArrayList<String> yolo = new ArrayList<>(); // :(    
 }
 ```
+
+### Fuse field to change modifiers
+
+It is sometimes convenient to change the modifiers of a field, such as removing
+`final` or increasing the visibility. If `Foo.bar` is a `private final` field,
+the transplant would take a form similar to:
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    @Graft.Fuse        // identifies field by name and type
+    protected Bar bar; // private -> protected and remove final
+}
+```
+
+All modifiers on the field are replaced by the modifiers from the fused
+field. Note that some modifiers can cause surrounding code to break,
+e.g. adding `final` or `static` to a field.
+
+It is not possible to change the type of a field, but if a transplant for
+the type exists, it can be used in its place: 
+
+```java
+@Graft.Recipient(Foo.class)
+public class FooTransplant {
+    @Graft.Fuse
+    protected BarTransplant bar;
+}
+```
+
+In the above snippet - if field modifiers don't need to be updated on, `@Graft.Mock`
+is recommended as it leaves the original field intact. 
+
 
 ### Add method to class
 
