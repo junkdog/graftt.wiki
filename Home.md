@@ -577,9 +577,6 @@ The maven plugin provides the following goals:
 Scans `target/classes` for local transplants and records them in `target/classes/graftt.index`.
 This file is used by the agent to register all listed transplants during start-up.
 
-The most straightforward approach is to generate the index using the `generate-index` goal - it
-is then enough to include the artifact as a dependency.
-
 ```xml
     <plugin>
         <groupId>net.onedaybeard.graftt</groupId>
